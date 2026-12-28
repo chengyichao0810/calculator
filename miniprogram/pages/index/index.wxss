@@ -1,0 +1,183 @@
+/** index.wxss 浅色简洁风 */
+/* 单位说明：rpx 是自适应单位，屏幕总宽固定为 750rpx；vh 是屏幕高度的 1/100 */
+
+/*
+  方框位置图（外面的方框装着里面的方框）
+
+  page                          整个页面
+  └─ .calculator                最外层大方框
+     ├─ .toolbar                最上面一行
+     │  └─ .history-toggle      「历史 / 返回」按钮
+     │
+     ├─ .screen                 显示区（平时显示）
+     │  ├─ .expression          上面小字：算式
+     │  └─ .display             下面大字：数字或结果
+     │
+     ├─ .history                历史面板（点「历史」后，代替显示区）
+     │  ├─ .history-list        可滑动的列表
+     │  │  ├─ .history-empty    「暂无历史记录」
+     │  │  └─ .history-item     一条记录
+     │  │     ├─ .history-expression   算式
+     │  │     └─ .history-result       结果
+     │  └─ .history-clear       「清空历史」按钮
+     │
+     └─ .keypad                 键盘
+        └─ .key                 一个按键（共 20 个）
+*/
+
+page {                            /* 【方框】整个页面，最底层（page 是标签名，所以前面不加点） */
+  height: 100vh;                  /* 高度：占满整个屏幕 */
+  background: #f5f6f8;            /* 背景色：浅灰 */
+}
+
+.calculator {                     /* 【方框】最外层大方框，占满整个页面，装着下面所有方框 */
+  height: 100%;                   /* 高度：和外层的 page 一样高 */
+  display: flex;                  /* 弹性排列：控制里面几大块怎么排 */
+  flex-direction: column;         /* 排列方向：从上往下竖排 */
+  box-sizing: border-box;         /* 高度 100% 已包含内边距，不会超出屏幕 */
+  padding: 0 24rpx 40rpx;         /* 内边距：上 0，左右 24，下 40 */
+}
+
+/* ---------- 顶部工具栏 ---------- */
+.toolbar {                        /* 【方框】屏幕最上面的一行，里面只有「历史 / 返回」按钮 */
+  display: flex;                  /* 弹性排列（默认横排） */
+  justify-content: flex-end;      /* 左右方向：靠右 */
+  padding: 16rpx 8rpx;            /* 内边距：上下 16，左右 8 */
+}
+
+.history-toggle {                 /* 【方框】右上角的「历史 / 返回」按钮，在 toolbar 里 */
+  font-size: 28rpx;               /* 字号：小 */
+  color: #2f6bff;                 /* 文字颜色：蓝 */
+  padding: 8rpx 16rpx;            /* 内边距：上下 8，左右 16，让可点击的范围大一些 */
+}
+
+/* ---------- 显示区 ---------- */
+.screen {                         /* 【方框】键盘上方的显示区，里面是算式和数字 */
+  flex: 1;                        /* 占满工具栏和键盘以外的剩余高度 */
+  display: flex;                  /* 弹性排列：控制算式和数字怎么排 */
+  flex-direction: column;         /* 竖排：算式在上，数字在下 */
+  justify-content: flex-end;      /* 上下方向：靠底部（竖排时它管上下） */
+  align-items: flex-end;          /* 左右方向：靠右（竖排时它管左右） */
+  padding: 0 16rpx 32rpx;         /* 内边距：上 0，左右 16，下 32 */
+  overflow: hidden;               /* 内容超出这个区域时，裁掉不显示 */
+}
+
+.expression {                     /* 【方框】显示区里，上面那行小字：算式 */
+  min-height: 48rpx;              /* 最小高度：没有算式时也占着位置，避免上下跳动 */
+  font-size: 34rpx;               /* 字号：小 */
+  color: #8a8f99;                 /* 文字颜色：灰 */
+  word-break: break-all;          /* 算式太长时，可以在任意字符处换行 */
+  text-align: right;              /* 文字靠右 */
+}
+
+.display {                        /* 【方框】显示区里，下面那行大字：当前数字或结果 */
+  margin-top: 12rpx;              /* 外边距：和上面的算式隔开 12 */
+  color: #1f2329;                 /* 文字颜色：接近黑色 */
+  font-weight: 300;               /* 字的粗细：偏细（正常是 400，加粗是 700） */
+  word-break: break-all;          /* 数字太长时，可以在任意字符处换行 */
+  text-align: right;              /* 文字靠右 */
+}
+
+/* 【同一个方框】还是 display，只是字号不同，由 index.ts 的 getDisplaySize 按数字长度选一个 */
+.size-l { font-size: 112rpx; }    /* 大：不超过 9 个字符 */
+.size-m { font-size: 84rpx; }     /* 中：10～12 个字符 */
+.size-s { font-size: 60rpx; }     /* 小：超过 12 个字符 */
+
+.display.error {                  /* 【同一个方框】还是 display，出错时多贴了 error 这个名字 */
+  font-size: 56rpx;               /* 字号：比数字小，让提示文字放得下 */
+  color: #e5484d;                 /* 文字颜色：红 */
+}
+
+/* ---------- 历史记录 ---------- */
+.history {                        /* 【方框】历史记录面板，点「历史」后出现在显示区的位置 */
+  flex: 1;                        /* 占满工具栏和键盘以外的剩余高度 */
+  display: flex;                  /* 弹性排列：控制列表和清空按钮怎么排 */
+  flex-direction: column;         /* 竖排：列表在上，清空按钮在下 */
+  min-height: 0;                  /* 允许缩小，记录再多也不会把键盘挤出屏幕 */
+  margin-bottom: 24rpx;           /* 外边距：和下面的键盘隔开 24 */
+  background: #ffffff;            /* 背景色：白 */
+  border-radius: 24rpx;           /* 圆角 */
+  overflow: hidden;               /* 超出圆角的部分裁掉，四个角才是圆的 */
+}
+
+.history-list {                   /* 【方框】历史面板里，可以上下滑动的记录列表 */
+  flex: 1;                        /* 占满面板里除清空按钮以外的高度 */
+  height: 0;                      /* 初始高度 0，再由 flex: 1 撑开；高度固定后才能滑动 */
+}
+
+.history-empty {                  /* 【方框】列表里的「暂无历史记录」，没有记录时才出现 */
+  padding-top: 120rpx;            /* 上内边距：让文字往下移，不贴着顶部 */
+  text-align: center;             /* 文字左右居中 */
+  font-size: 28rpx;               /* 字号：小 */
+  color: #8a8f99;                 /* 文字颜色：灰 */
+}
+
+.history-item {                   /* 【方框】列表里的一条记录，有几条就有几个 */
+  padding: 24rpx 32rpx;           /* 内边距：上下 24，左右 32 */
+  border-bottom: 1rpx solid #eef0f3; /* 下边框：很细的浅灰实线，作为分隔线 */
+  text-align: right;              /* 文字靠右，里面的算式和结果也跟着靠右 */
+}
+
+.history-expression {             /* 【方框】一条记录里，上面的小字：算式 */
+  font-size: 28rpx;               /* 字号：小 */
+  color: #8a8f99;                 /* 文字颜色：灰 */
+  word-break: break-all;          /* 太长时，可以在任意字符处换行 */
+}
+
+.history-result {                 /* 【方框】一条记录里，下面的大字：结果 */
+  margin-top: 8rpx;               /* 外边距：和上面的算式隔开 8 */
+  font-size: 44rpx;               /* 字号：比算式大 */
+  color: #1f2329;                 /* 文字颜色：接近黑色 */
+  word-break: break-all;          /* 太长时，可以在任意字符处换行 */
+}
+
+.history-clear {                  /* 【方框】历史面板最下面的「清空历史」按钮 */
+  padding: 24rpx;                 /* 内边距：四边都是 24 */
+  text-align: center;             /* 文字左右居中 */
+  font-size: 28rpx;               /* 字号：小 */
+  color: #e5484d;                 /* 文字颜色：红，提醒这是删除操作 */
+  border-top: 1rpx solid #eef0f3; /* 上边框：很细的浅灰实线，和列表分开 */
+}
+
+/* ---------- 键盘：4 列网格 ---------- */
+.keypad {                         /* 【方框】屏幕下方的整个键盘，装着 20 个按键 */
+  display: flex;                  /* 弹性排列（默认横排） */
+  flex-wrap: wrap;                /* 一行排满就换行 */
+  justify-content: space-between; /* 每行两端对齐，剩余空间平均分到按键之间 */
+}
+
+.key {                            /* 【方框】键盘里的一个按键，共 20 个，这里是共用的样式 */
+  width: 160rpx;                  /* 宽度：一行正好放 4 个，剩下的变成间隙 */
+  height: 140rpx;                 /* 高度 */
+  margin-top: 20rpx;              /* 外边距：和上一行隔开 20 */
+  display: flex;                  /* 弹性排列：下面两行用它来居中文字 */
+  align-items: center;            /* 文字上下居中 */
+  justify-content: center;        /* 文字左右居中 */
+  border-radius: 24rpx;           /* 圆角 */
+  font-size: 48rpx;               /* 字号 */
+  background: #ffffff;            /* 背景色：白（数字键就用这个） */
+  color: #1f2329;                 /* 文字颜色：接近黑色 */
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.06); /* 阴影：右移 0，下移 2，模糊 6，黑色且不透明度 6% */
+}
+
+.key.func {                       /* 【同一个方框】还是按键，其中的功能键：C、退格、% */
+  background: #e9ecf2;            /* 背景色：灰 */
+  color: #2f6bff;                 /* 文字颜色：蓝 */
+}
+
+.key.op {                         /* 【同一个方框】还是按键，其中的运算符键：÷ × − + */
+  background: #e3ecff;            /* 背景色：浅蓝 */
+  color: #2f6bff;                 /* 文字颜色：蓝 */
+  font-size: 56rpx;               /* 字号：比数字键大一点 */
+}
+
+.key.equal {                      /* 【同一个方框】还是按键，其中的等号键 */
+  background: #2f6bff;            /* 背景色：蓝 */
+  color: #ffffff;                 /* 文字颜色：白 */
+  font-size: 56rpx;               /* 字号：比数字键大一点 */
+}
+
+/* 按下时的效果，由 wxml 中的 hover-class 触发 */
+.key-pressed {                    /* 【同一个方框】还是按键，手指按住时临时加上的样式 */
+  opacity: 0.6;                   /* 不透明度 60%，按键变淡，表示按到了 */
+}
