@@ -1,0 +1,13 @@
+# 微信开发者工具的本机设置及构建产物
+project.private.config.json
+node_modules/
+miniprogram/miniprogram_npm/
+coverage/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+*.key
+*.pem
+.DS_Store
+Thumbs.db
