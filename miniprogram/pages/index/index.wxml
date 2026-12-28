@@ -1,0 +1,44 @@
+<!--index.wxml 计算器页面-->
+<view class="calculator">
+  <!-- 顶部工具栏：切换历史记录 -->
+  <view class="toolbar">
+    <view class="history-toggle" bindtap="toggleHistory">{{showHistory ? '返回' : '历史'}}</view>
+  </view>
+
+  <!-- 历史记录面板 -->
+  <view class="history" wx:if="{{showHistory}}">
+    <scroll-view class="history-list" scroll-y>
+      <view wx:if="{{history.length === 0}}" class="history-empty">暂无历史记录</view>
+      <view
+        wx:for="{{history}}"
+        wx:key="index"
+        class="history-item"
+        data-index="{{index}}"
+        bindtap="useHistory"
+      >
+        <view class="history-expression">{{item.expression}}</view>
+        <view class="history-result">{{item.result}}</view>
+      </view>
+    </scroll-view>
+    <view wx:if="{{history.length > 0}}" class="history-clear" bindtap="clearHistory">清空历史</view>
+  </view>
+
+  <!-- 显示区：上方小字为算式，下方大字为当前数字或结果 -->
+  <view class="screen" wx:else>
+    <view class="expression">{{expression}}</view>
+    <view class="display {{displaySize}} {{isError ? 'error' : ''}}">{{display}}</view>
+  </view>
+
+  <!-- 键盘：每个按键通过 data-key 告诉 onKeyTap 按的是哪个键 -->
+  <view class="keypad">
+    <view
+      wx:for="{{keys}}"
+      wx:key="key"
+      class="key {{item.type}}"
+      hover-class="key-pressed"
+      hover-stay-time="80"
+      data-key="{{item.key}}"
+      bindtap="onKeyTap"
+    >{{item.label}}</view>
+  </view>
+</view>
